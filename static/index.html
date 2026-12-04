@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Study Assistant — Gemini Free-Tier RAG</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1>AI Study Assistant</h1>
+          <p class="brand-sub">Gemini Free-Tier RAG</p>
+        </div>
+      </div>
+
+      <!-- API Key & Model Config >
+      <section class="panel settings-panel">
+        <div class="panel-header">
+          <span>Gemini Setup</span>
+          <span id="keyStatusBadge" class="badge badge-warn">Checking...</span>
+        </div>
+        <label class="field-label" for="apiKeyInput">
+          Free AI Studio Key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get key ↗</a>
+        </label>
+        <div class="input-row">
+          <input id="apiKeyInput" type="password" placeholder="Optional if set in .env" autocomplete="off" />
+          <button id="saveKeyBtn" class="btn btn-sm" type="button">Save</button>
+        </div>
+
+        <label class="field-label" for="modelSelect">Model</label>
+        <select id="modelSelect"></select>
+      </section-->
+
+      <!-- Upload Dropzone -->
+      <section class="panel upload-panel">
+        <div class="panel-header">
+          <span>Upload Materials</span>
+          <span class="hint-text">PDF, DOCX, TXT, MD</span>
+        </div>
+        <div id="dropZone" class="drop-zone" tabindex="0">
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md,.markdown" multiple hidden />
+          <div class="drop-title">Drop lecture notes or textbooks</div>
+          <div class="drop-sub">or click to browse (max 25 MB)</div>
+        </div>
+        <div id="uploadStatus" class="status-line"></div>
+      </section>
+
+      <!-- Library List -->
+      <section class="panel library-panel">
+        <div class="panel-header">
+          <span>Study Library (<span id="docCount">0</span>)</span>
+          <button id="toggleAllDocsBtn" class="link-btn" type="button">Select all</button>
+        </div>
+        <div id="docList" class="doc-list">
+          <div class="empty-state">No materials uploaded yet.</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Study Workspace -->
+    <main class="workspace">
+      <header class="workspace-header">
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="qa" role="tab">Ask &amp; Verify</button>
+          <button class="tab" data-tab="summary" role="tab">Summaries</button>
+          <button class="tab" data-tab="quiz" role="tab">Practice Quiz</button>
+          <button class="tab" data-tab="flashcards" role="tab">Flashcards</button>
+        </nav>
+        <div id="scopePill" class="scope-pill">Scope: All documents</div>
+      </header>
+
+      <!-- Tab 1: Grounded Q&A -->
+      <section id="tab-qa" class="tab-panel active">
+        <div id="chatMessages" class="chat-messages">
+          <div class="welcome-card">
+            <h2>Ask anything from your study materials</h2>
+            <p>Answers are strictly grounded in your uploaded lecture notes and textbooks, with inline page citations.</p>
+            <div class="prompt-chips">
+              <button class="chip" type="button">What are the core concepts covered in these notes?</button>
+              <button class="chip" type="button">Explain the main definitions and give examples from the text.</button>
+              <button class="chip" type="button">What formulas or key steps should I memorize for an exam?</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="qaForm" class="qa-form">
+          <textarea id="qaInput" rows="2" placeholder="Ask a question grounded in your uploaded notes... (Enter to send, Shift+Enter for newline)"></textarea>
+          <button id="qaSubmitBtn" class="btn btn-primary" type="submit">Ask</button>
+        </form>
+      </section>
+
+      <!-- Tab 2: Summaries -->
+      <section id="tab-summary" class="tab-panel">
+        <div class="tool-controls">
+          <input id="summaryTopic" type="text" placeholder="Optional topic focus (e.g., Chapter 3, Backpropagation)" />
+          <select id="summaryDetail">
+            <option value="concise">Concise</option>
+            <option value="standard" selected>Standard</option>
+            <option value="detailed">Detailed</option>
+          </select>
+          <button id="genSummaryBtn" class="btn btn-primary" type="button">Generate Summary</button>
+        </div>
+        <div id="summaryOutput" class="result-area">
+          <div class="empty-card">Choose a detail level (and optional topic) to generate a structured study guide.</div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Practice Quiz -->
+      <section id="tab-quiz" class="tab-panel">
+        <div class="tool-controls">
+          <input id="quizTopic" type="text" placeholder="Optional topic focus" />
+          <select id="quizCount">
+            <option value="3">3 questions</option>
+            <option value="5" selected>5 questions</option>
+            <option value="8">8 questions</option>
+            <option value="10">10 questions</option>
+          </select>
+          <select id="quizDifficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <button id="genQuizBtn" class="btn btn-primary" type="button">Generate Quiz</button>
+        </div>
+        <div id="quizOutput" class="result-area">
+          <div class="empty-card">Generate an interactive multiple-choice quiz grounded in your uploaded material.</div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Flashcards -->
+      <section id="tab-flashcards" class="tab-panel">
+        <div class="tool-controls">
+          <input id="flashTopic" type="text" placeholder="Optional topic focus" />
+          <select id="flashCount">
+            <option value="5">5 cards</option>
+            <option value="8" selected>8 cards</option>
+            <option value="12">12 cards</option>
+            <option value="16">16 cards</option>
+          </select>
+          <button id="genFlashBtn" class="btn btn-primary" type="button">Generate Flashcards</button>
+        </div>
+        <div id="flashOutput" class="result-area">
+          <div class="empty-card">Generate active-recall flashcards with hints and source page references.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
